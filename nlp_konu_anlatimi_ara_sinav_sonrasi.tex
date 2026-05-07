@@ -1,0 +1,856 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[turkish]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\geometry{margin=2.5cm}
+\setlist[itemize]{leftmargin=2em}
+\setlist[enumerate]{leftmargin=2em}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{teal},
+  stringstyle=\color{purple},
+  showstringspaces=false,
+  breaklines=true,
+  frame=single
+}
+
+\title{Sıfırdan NLP Ağırlıklı Derin Öğrenme\\Konu Anlatımı}
+\author{Ders Notu}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Giriş}
+Doğal Dil İşleme (NLP), insan dilini bilgisayarların anlayabileceği, üretebileceği veya işleyebileceği biçime dönüştürmeyi amaçlayan bir alandır. Derin öğrenme, özellikle son yıllarda NLP'de büyük bir sıçrama yaratmış; çeviri, özetleme, soru-cevap, metin sınıflandırma gibi görevlerde klasik yöntemleri önemli ölçüde geride bırakmıştır.
+
+Bu notun amacı, NLP için gerekli temel derin öğrenme kavramlarını sıfırdan ve sistematik bir akışla anlatmaktır.
+
+\subsection{Neden NLP için derin öğrenme?}
+\begin{itemize}
+  \item Dildeki bağlamı ve uzun menzilli ilişkileri modelleyebilir.
+  \item Elle özellik çıkarmaya duyulan ihtiyacı azaltır.
+  \item Büyük veri üzerinde ölçeklenebilir ve transfer öğrenmeyi destekler.
+  \item Önceden eğitilmiş modeller sayesinde düşük veri koşullarında da iyi performans verir.
+\end{itemize}
+
+\section{Temel Kavramlar}
+\subsection{Veri, örnek, özellik}
+Bir metin veri kümesinde her satır bir örnek (sample) olabilir. Örnekler etiketli ise denetimli öğrenme; etiketsiz ise denetimsiz/özdenetimli öğrenme kullanılır.
+
+\subsection{Gösterim öğrenme (representation learning)}
+Derin öğrenmenin gücü, ham metni sayısal vektör uzayına dönüştürüp bu gösterimleri görev bazlı optimize etmesinden gelir.
+
+\subsection{NLP görev tipleri}
+\begin{itemize}
+  \item \textbf{Sınıflandırma:} Duygu analizi, spam tespiti.
+  \item \textbf{Etiketleme:} NER (adlandırılmış varlık tanıma), POS etiketleme.
+  \item \textbf{Üretim:} Çeviri, özetleme, metin üretimi.
+  \item \textbf{Anlama:} Soru-cevap, metin benzerliği, doğal dil çıkarımı.
+\end{itemize}
+
+\section{Metin Ön İşleme}
+\subsection{Temel adımlar}
+\begin{enumerate}
+  \item Küçük harfe çevirme
+  \item Noktalama temizleme (göreve göre)
+  \item Tokenization (kelime, alt-kelime, karakter)
+  \item Durdurma kelimeleri (stopwords) işlemi (göreve göre)
+  \item Kök bulma veya lemmatization (isteğe bağlı)
+\end{enumerate}
+
+\subsection{Tokenization}
+Tokenization, metni modele uygun birimlere ayırır. Modern NLP'de alt-kelime (subword) yöntemleri yaygındır:
+\begin{itemize}
+  \item BPE (Byte Pair Encoding)
+  \item WordPiece
+  \item Unigram LM
+\end{itemize}
+Bu yöntemler, bilinmeyen kelime sorununu azaltır ve sözlük boyutunu dengeler.
+
+\subsection{Sözlük ve indeksleme}
+Her token bir tamsayı kimliğe dönüştürülür. Böylece model girişleri, token kimlik dizileri haline gelir.
+
+\section{Kelime Gösterimleri}
+\subsection{One-hot gösterim}
+Kelime sayısı $V$ olan bir sözlükte, her kelime $V$ boyutlu seyrek bir vektörle temsil edilir. Boyut büyük, anlamsal yakınlık zayıf olduğundan tek başına yetersizdir.
+
+\subsection{Embedding}
+Embedding, kelimeleri yoğun (dense) ve düşük boyutlu vektörlerde temsil eder. Benzer anlamlı kelimeler yakın vektörlere düşer.
+
+\subsection{Word2Vec ve GloVe}
+\begin{itemize}
+  \item \textbf{Word2Vec:} CBOW ve Skip-gram mimarileriyle bağlam tahmini yapar.
+  \item \textbf{GloVe:} Global eş-oluşum istatistiklerini kullanır.
+\end{itemize}
+Bu yöntemler statik embedding üretir; yani aynı kelime her bağlamda aynı vektörü alır.
+
+\subsection{Bağlama duyarlı gömme}
+ELMo, BERT gibi modellerde kelime temsili bağlama göre değişir. Örneğin ``yüz'' kelimesi ``insan yüzü'' ve ``yüzmek'' bağlamlarında farklı temsil edilir.
+
+\section{NLP için Temel Derin Öğrenme Mimarileri}
+\subsection{MLP (Tam bağlı ağlar)}
+Basit metin sınıflandırma problemlerinde, bag-of-words veya ortalama embedding gibi girdiler üzerinde kullanılabilir.
+
+\subsection{CNN tabanlı modeller}
+Metin üzerinde n-gram benzeri örüntüleri yakalamada etkilidir. Kısa metin sınıflandırmasında hızlı ve güçlü bir yaklaşımdır.
+
+\subsection{RNN, LSTM, GRU}
+Sıralı veriyi adım adım işlerler. LSTM/GRU, klasik RNN'in kaybolan gradyan problemini azaltır.
+\begin{itemize}
+  \item Avantaj: Sıra bilgisi güçlüdür.
+  \item Dezavantaj: Uzun dizilerde paralelleştirme zayıftır.
+\end{itemize}
+
+\subsection{Attention mekanizması}
+Modelin girdinin hangi kısmına ``dikkat'' edeceğini öğrenmesini sağlar. Encoder-Decoder yapılarında çeviri performansını ciddi artırmıştır.
+
+\subsection{Transformer}
+``Attention is All You Need'' yaklaşımıyla RNN yerine tamamen dikkat mekanizmasına dayanır.
+\begin{itemize}
+  \item Paralel eğitim avantajı
+  \item Uzun bağlam modelleme
+  \item Büyük ölçekli ön eğitimle yüksek performans
+\end{itemize}
+
+\section{Transformer Detayı}
+\subsection{Girdi temsili}
+Transformer girişinde genellikle üç bileşen toplanır:
+\begin{itemize}
+  \item Token embedding
+  \item Pozisyon embedding (sıra bilgisini ekler)
+  \item Segment embedding (bazı modellerde)
+\end{itemize}
+
+\subsection{Self-Attention}
+Her token, dizideki diğer tokenlarla ilişkisini hesaplar.
+\[
+\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+\]
+Burada $Q$, $K$, $V$ sırasıyla sorgu, anahtar ve değer matrisleridir.
+
+\subsection{Multi-head attention}
+Birden fazla dikkat başlığı, farklı ilişki tiplerini aynı anda öğrenir.
+
+\subsection{Encoder ve Decoder}
+\begin{itemize}
+  \item \textbf{Encoder-only} (BERT): Anlama görevleri.
+  \item \textbf{Decoder-only} (GPT): Üretim görevleri.
+  \item \textbf{Encoder-Decoder} (T5, BART): Çeviri/özetleme gibi dönüşüm görevleri.
+\end{itemize}
+
+\section{Ön Eğitim ve İnce Ayar (Pretraining \& Fine-tuning)}
+\subsection{Ön eğitim}
+Büyük, çoğu zaman etiketsiz metinlerde genel dil bilgisi öğrenilir.
+\begin{itemize}
+  \item Masked Language Modeling (MLM)
+  \item Causal Language Modeling (CLM)
+\end{itemize}
+
+\subsection{İnce ayar}
+Önceden eğitilmiş model, hedef göreve ait daha küçük ve etiketli veri üzerinde güncellenir.
+
+\subsection{Neden işe yarar?}
+\begin{itemize}
+  \item Az veriyle yüksek doğruluk
+  \item Eğitim süresinde azalma
+  \item Görevler arası güçlü transfer
+\end{itemize}
+
+\section{Eğitim Süreci ve Hiperparametreler}
+\subsection{Veri bölme}
+Genellikle eğitim/doğrulama/test şeklinde ayrılır.
+
+\subsection{Kayıp fonksiyonları}
+\begin{itemize}
+  \item Çok sınıflı sınıflandırma: Cross-Entropy
+  \item Çok etiketli problemler: Binary Cross-Entropy
+\end{itemize}
+
+\subsection{Optimizasyon}
+Adam/AdamW en çok kullanılan optimize edicilerdendir. Öğrenme oranı zamanlaması (scheduler) kritik önemdedir.
+
+\subsection{Düzenlileştirme}
+\begin{itemize}
+  \item Dropout
+  \item Weight decay
+  \item Erken durdurma (early stopping)
+\end{itemize}
+
+\subsection{Önemli hiperparametreler}
+\begin{itemize}
+  \item Öğrenme oranı
+  \item Batch size
+  \item Maksimum dizi uzunluğu
+  \item Epoch sayısı
+  \item Warmup adımı
+\end{itemize}
+
+\section{NLP Görevleri ve Uygulama Stratejileri}
+\subsection{Metin sınıflandırma}
+Başlangıç için en uygun görevlerden biridir. Örnek: duygu analizi.
+
+\subsection{Adlandırılmış varlık tanıma (NER)}
+Token seviyesinde etiketleme yapılır. Değerlendirmede F1 skoru yaygın kullanılır.
+
+\subsection{Makine çevirisi}
+Encoder-Decoder Transformer modelleri standart yaklaşım haline gelmiştir.
+
+\subsection{Metin özetleme}
+\begin{itemize}
+  \item Extractive: Cümle seçimi
+  \item Abstractive: Yeni cümle üretimi
+\end{itemize}
+
+\subsection{Soru-cevap}
+Bağlama dayalı metin içinden cevap span'ı bulma veya serbest cevap üretimi yapılabilir.
+
+\section{Değerlendirme Metrikleri}
+\subsection{Sınıflandırma}
+\begin{itemize}
+  \item Accuracy
+  \item Precision, Recall, F1
+  \item Macro-F1 / Micro-F1
+\end{itemize}
+
+\subsection{Üretim görevleri}
+\begin{itemize}
+  \item BLEU (çeviri)
+  \item ROUGE (özetleme)
+  \item METEOR, BERTScore
+\end{itemize}
+
+\subsection{Model analizi}
+Sadece tek metriğe bakmak yeterli değildir. Hata analizi, sınıf dengesizliği, veri kayması ve önyargı mutlaka incelenmelidir.
+
+\section{Pratik Yol Haritası}
+\subsection{Sıfırdan öğrenmek isteyenler için sıra}
+\begin{enumerate}
+  \item Python, lineer cebir, olasılık, temel istatistik
+  \item Derin öğrenme temelleri (geri yayılım, optimizasyon)
+  \item Metin ön işleme ve embedding
+  \item RNN/LSTM ve attention
+  \item Transformer ve ön-eğitimli modeller
+  \item Uygulama projeleri ve hata analizi
+\end{enumerate}
+
+\subsection{Mini proje fikirleri}
+\begin{itemize}
+  \item Türkçe duygu analizi
+  \item Haber kategorilendirme
+  \item Tweet'ten konu sınıflandırma
+  \item Soru-cevap botu
+\end{itemize}
+
+\section{Derin Öğrenme Detayı (NLP Odaklı)}
+\subsection{İleri seviye temel: ileri besleme, kayıp, geri yayılım}
+Bir sınıflandırma modelinde tipik akış:
+\begin{enumerate}
+  \item Girdi token kimliklerinden embedding elde edilir.
+  \item Ağ katmanlarıyla logits üretilir.
+  \item Kayıp fonksiyonu (genelde cross-entropy) hesaplanır.
+  \item Geri yayılım ile gradyanlar bulunur.
+  \item Optimizasyon adımı ile parametreler güncellenir.
+\end{enumerate}
+
+Çok sınıflı çapraz entropi:
+\[
+\mathcal{L} = -\sum_{c=1}^{C} y_c \log(\hat{y}_c)
+\]
+Burada $\hat{y}$ softmax çıktısıdır. Eğitimde amaç, bu kaybı minimize etmektir.
+
+\subsection{PyTorch ile standart eğitim döngüsü}
+\begin{lstlisting}
+import torch
+import torch.nn as nn
+from torch.utils.data import DataLoader, TensorDataset
+
+# x: [N, T] token id'leri, y: [N] etiket
+train_ds = TensorDataset(x_train, y_train)
+train_loader = DataLoader(train_ds, batch_size=32, shuffle=True)
+
+model = MyTextModel(vocab_size=30000, emb_dim=128, num_classes=3)
+criterion = nn.CrossEntropyLoss()
+optimizer = torch.optim.AdamW(model.parameters(), lr=2e-4, weight_decay=0.01)
+
+model.train()
+for epoch in range(5):
+    epoch_loss = 0.0
+    for batch_x, batch_y in train_loader:
+        optimizer.zero_grad()
+        logits = model(batch_x)         # [B, C]
+        loss = criterion(logits, batch_y)
+        loss.backward()
+        nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+        optimizer.step()
+        epoch_loss += loss.item()
+    print(f"Epoch {epoch+1} Loss: {epoch_loss/len(train_loader):.4f}")
+\end{lstlisting}
+
+\subsection{Model 1: Embedding + Ortalama Havuzlama + MLP}
+Hızlı baseline modelidir. Özellikle kısa metin sınıflandırmada güçlü bir başlangıçtır.
+
+\begin{lstlisting}
+class AvgPoolMLP(nn.Module):
+    def __init__(self, vocab_size, emb_dim, num_classes):
+        super().__init__()
+        self.emb = nn.Embedding(vocab_size, emb_dim, padding_idx=0)
+        self.fc = nn.Sequential(
+            nn.Linear(emb_dim, 128),
+            nn.ReLU(),
+            nn.Dropout(0.2),
+            nn.Linear(128, num_classes)
+        )
+
+    def forward(self, x):
+        # x: [B, T]
+        e = self.emb(x)                  # [B, T, D]
+        pooled = e.mean(dim=1)           # [B, D]
+        return self.fc(pooled)           # [B, C]
+\end{lstlisting}
+
+\textbf{Ne zaman kullanılır?}
+\begin{itemize}
+  \item Veri azsa ve hızlı prototip gerekiyorsa
+  \item Donanım kısıtlıysa
+\end{itemize}
+
+\subsection{Model 2: TextCNN detaylı}
+TextCNN, farklı kernel boyutları ile farklı n-gram pencerelerini öğrenir.
+
+\begin{lstlisting}
+class TextCNN(nn.Module):
+    def __init__(self, vocab_size, emb_dim, num_classes, num_filters=100):
+        super().__init__()
+        self.emb = nn.Embedding(vocab_size, emb_dim, padding_idx=0)
+        self.convs = nn.ModuleList([
+            nn.Conv1d(emb_dim, num_filters, k) for k in [3, 4, 5]
+        ])
+        self.dropout = nn.Dropout(0.3)
+        self.classifier = nn.Linear(num_filters * 3, num_classes)
+
+    def forward(self, x):
+        # x: [B, T]
+        e = self.emb(x).transpose(1, 2)  # [B, D, T]
+        conv_out = [torch.relu(conv(e)) for conv in self.convs]
+        pooled = [torch.max(c, dim=2).values for c in conv_out]  # global max pool
+        h = torch.cat(pooled, dim=1)
+        h = self.dropout(h)
+        return self.classifier(h)
+\end{lstlisting}
+
+\textbf{Avantaj:} hızlı eğitim ve iyi yerel örüntü yakalama. \textbf{Sınırlılık:} çok uzun bağlamı Transformer kadar iyi modelleyemez.
+
+\subsection{Model 3: BiLSTM + Attention}
+BiLSTM, cümleyi iki yönde okur; attention önemli tokenlara daha fazla ağırlık verir.
+
+\begin{lstlisting}
+class BiLSTMAttention(nn.Module):
+    def __init__(self, vocab_size, emb_dim, hidden_dim, num_classes):
+        super().__init__()
+        self.emb = nn.Embedding(vocab_size, emb_dim, padding_idx=0)
+        self.lstm = nn.LSTM(
+            input_size=emb_dim,
+            hidden_size=hidden_dim,
+            batch_first=True,
+            bidirectional=True
+        )
+        self.attn = nn.Linear(hidden_dim * 2, 1)
+        self.fc = nn.Linear(hidden_dim * 2, num_classes)
+
+    def forward(self, x):
+        e = self.emb(x)                          # [B, T, D]
+        h, _ = self.lstm(e)                      # [B, T, 2H]
+        scores = self.attn(h).squeeze(-1)        # [B, T]
+        weights = torch.softmax(scores, dim=1)   # [B, T]
+        context = torch.sum(h * weights.unsqueeze(-1), dim=1)  # [B, 2H]
+        return self.fc(context)
+\end{lstlisting}
+
+\textbf{Not:} Değişken uzunluklu dizilerde \texttt{pack\_padded\_sequence} kullanmak verimlilik ve doğruluk sağlayabilir.
+
+\subsection{Model 4: Transformer Encoder (sıfırdan modül)}
+PyTorch'un \texttt{nn.TransformerEncoder} bileşeni ile encoder-only sınıflandırıcı kurulabilir.
+
+\begin{lstlisting}
+class TransformerClassifier(nn.Module):
+    def __init__(self, vocab_size, emb_dim, nhead, ff_dim, n_layers, num_classes, max_len=512):
+        super().__init__()
+        self.emb = nn.Embedding(vocab_size, emb_dim, padding_idx=0)
+        self.pos = nn.Embedding(max_len, emb_dim)
+        enc_layer = nn.TransformerEncoderLayer(
+            d_model=emb_dim, nhead=nhead, dim_feedforward=ff_dim,
+            dropout=0.1, batch_first=True
+        )
+        self.encoder = nn.TransformerEncoder(enc_layer, num_layers=n_layers)
+        self.fc = nn.Linear(emb_dim, num_classes)
+
+    def forward(self, x):
+        # x: [B, T]
+        bsz, seq_len = x.size()
+        pos_ids = torch.arange(seq_len, device=x.device).unsqueeze(0).expand(bsz, -1)
+        h = self.emb(x) + self.pos(pos_ids)      # [B, T, D]
+        z = self.encoder(h)                       # [B, T, D]
+        cls_like = z[:, 0, :]                     # ilk token temsili
+        return self.fc(cls_like)
+\end{lstlisting}
+
+\subsection{Hugging Face ile Fine-tuning (BERT örneği)}
+Gerçek projelerde çoğunlukla ön-eğitimli modelleri ince ayarlarız:
+
+\begin{lstlisting}
+from datasets import Dataset
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
+from transformers import TrainingArguments, Trainer
+
+model_name = "dbmdz/bert-base-turkish-cased"
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+
+def tokenize_fn(batch):
+    return tokenizer(batch["text"], truncation=True, padding="max_length", max_length=128)
+
+train_ds = Dataset.from_dict({"text": train_texts, "label": train_labels}).map(tokenize_fn, batched=True)
+val_ds = Dataset.from_dict({"text": val_texts, "label": val_labels}).map(tokenize_fn, batched=True)
+
+cols = ["input_ids", "attention_mask", "label"]
+train_ds.set_format(type="torch", columns=cols)
+val_ds.set_format(type="torch", columns=cols)
+
+model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=3)
+
+args = TrainingArguments(
+    output_dir="outputs",
+    learning_rate=2e-5,
+    per_device_train_batch_size=16,
+    per_device_eval_batch_size=16,
+    num_train_epochs=3,
+    evaluation_strategy="epoch",
+    save_strategy="epoch",
+    weight_decay=0.01
+)
+
+trainer = Trainer(
+    model=model,
+    args=args,
+    train_dataset=train_ds,
+    eval_dataset=val_ds,
+)
+
+trainer.train()
+\end{lstlisting}
+
+\subsection{Model seçimi için pratik kıyas}
+\begin{itemize}
+  \item \textbf{Baseline:} AvgPoolMLP (en hızlı başlangıç)
+  \item \textbf{Kısa metin ve hız:} TextCNN
+  \item \textbf{Orta uzunluk + sıra bilgisi:} BiLSTM + Attention
+  \item \textbf{En iyi genel performans:} Ön-eğitimli Transformer (BERT/T5/GPT türevleri)
+\end{itemize}
+
+\subsection{İleri seviye eğitim ipuçları}
+\begin{itemize}
+  \item Mixed precision (fp16/bf16) ile daha hızlı eğitim
+  \item Gradient accumulation ile efektif batch size artırma
+  \item Learning rate warmup + cosine decay
+  \item Class imbalance için weighted loss veya focal loss
+  \item Seed sabitleyerek tekrarlanabilir deneyler
+\end{itemize}
+
+\section{CNN, LSTM, GRU Detaylı Konu Anlatımı}
+\subsection{Neden bu modeller hala önemli?}
+Transformer modelleri güncel olarak baskın olsa da CNN/LSTM/GRU:
+\begin{itemize}
+  \item Daha az parametreyle çalışabilir.
+  \item Küçük veri ve düşük donanım koşullarında verimli olabilir.
+  \item Zamansal/sıralı yapıyı öğretici biçimde anlamak için güçlü bir temel sunar.
+\end{itemize}
+
+\subsection{1) CNN tabanlı metin modelleri}
+\subsubsection{Temel fikir}
+CNN, metindeki yerel örüntüleri (n-gram benzeri yapılar) filtrelerle yakalar.
+Bir 1D konvolüsyon filtresi, cümlenin üzerinde kayarak farklı konumlardaki örüntüleri tarar.
+
+\subsubsection{Matematiksel sezgi}
+Girdi embedding dizisi $X \in \mathbb{R}^{T \times d}$ olsun.
+Kernel boyutu $k$ olan bir filtre için konum $t$ çıktısı kabaca:
+\[
+h_t = f(W \cdot X_{t:t+k-1} + b)
+\]
+Burada $f$ genellikle ReLU, $W$ filtre ağırlıklarıdır.
+Sonrasında global max pooling ile zaman eksenindeki en güçlü aktivasyon alınır.
+
+\subsubsection{NLP'de tipik mimari}
+\begin{enumerate}
+  \item Embedding katmanı
+  \item Farklı kernel boyutlarında çoklu Conv1D (3, 4, 5 gibi)
+  \item ReLU
+  \item Global max pooling
+  \item Birleştirme (concatenate)
+  \item Dropout + Linear sınıflandırıcı
+\end{enumerate}
+
+\subsubsection{Avantajlar}
+\begin{itemize}
+  \item Paralel hesaplama güçlüdür.
+  \item Eğitim hızlıdır.
+  \item Kısa-orta metin sınıflandırmada genellikle çok iyi başlangıç verir.
+\end{itemize}
+
+\subsubsection{Sınırlılıklar}
+\begin{itemize}
+  \item Çok uzun bağımlılıkları modelleme gücü sınırlı olabilir.
+  \item Küresel bağlamı Transformer kadar iyi yakalayamayabilir.
+\end{itemize}
+
+\subsubsection{PyTorch mini örnek (TextCNN)}
+\begin{lstlisting}
+class TextCNN(nn.Module):
+    def __init__(self, vocab_size, emb_dim, num_classes, filters=128):
+        super().__init__()
+        self.emb = nn.Embedding(vocab_size, emb_dim, padding_idx=0)
+        self.convs = nn.ModuleList([
+            nn.Conv1d(emb_dim, filters, kernel_size=3),
+            nn.Conv1d(emb_dim, filters, kernel_size=4),
+            nn.Conv1d(emb_dim, filters, kernel_size=5),
+        ])
+        self.drop = nn.Dropout(0.3)
+        self.fc = nn.Linear(filters * 3, num_classes)
+
+    def forward(self, x):
+        e = self.emb(x).transpose(1, 2)      # [B, D, T]
+        feats = [torch.relu(conv(e)) for conv in self.convs]
+        pools = [torch.max(f, dim=2).values for f in feats]
+        h = self.drop(torch.cat(pools, dim=1))
+        return self.fc(h)
+\end{lstlisting}
+
+\subsection{2) LSTM tabanlı metin modelleri}
+\subsubsection{RNN problemi ve LSTM çözümü}
+Klasik RNN'ler uzun dizilerde kaybolan/patlayan gradyan problemi yaşar.
+LSTM, ``hücre durumu'' (cell state) ve kapılarla (gates) uzun bağımlılıkları daha iyi taşır.
+
+\subsubsection{LSTM kapıları}
+Bir zaman adımında:
+\begin{itemize}
+  \item \textbf{Forget gate} $f_t$: Önceki hücre bilgisinin ne kadarını tutacağımızı belirler.
+  \item \textbf{Input gate} $i_t$: Yeni bilginin ne kadarının ekleneceğini belirler.
+  \item \textbf{Candidate} $\tilde{c}_t$: Hücreye eklenecek yeni aday bilgi.
+  \item \textbf{Output gate} $o_t$: Çıkış gizil durumuna ne kadar bilgi aktarılacağını belirler.
+\end{itemize}
+
+Temel denklemler:
+\[
+f_t = \sigma(W_f[h_{t-1},x_t] + b_f), \quad
+i_t = \sigma(W_i[h_{t-1},x_t] + b_i)
+\]
+\[
+\tilde{c}_t = \tanh(W_c[h_{t-1},x_t] + b_c), \quad
+c_t = f_t \odot c_{t-1} + i_t \odot \tilde{c}_t
+\]
+\[
+o_t = \sigma(W_o[h_{t-1},x_t] + b_o), \quad
+h_t = o_t \odot \tanh(c_t)
+\]
+
+\subsubsection{BiLSTM neden kullanılır?}
+Dil bağlamı hem soldan sağa hem sağdan sola anlam taşır.
+BiLSTM, iki yönü birlikte kodlayarak token temsillerini güçlendirir.
+
+\subsubsection{Avantajlar}
+\begin{itemize}
+  \item Sıra bilgisini güçlü taşır.
+  \item Orta uzunluktaki dizilerde etkili olur.
+  \item Token-level görevlerde (NER vb.) sık kullanılır.
+\end{itemize}
+
+\subsubsection{Sınırlılıklar}
+\begin{itemize}
+  \item Adım adım işlem nedeniyle paralelleştirme düşüktür.
+  \item Çok uzun dizilerde eğitim maliyeti artar.
+\end{itemize}
+
+\subsubsection{PyTorch mini örnek (BiLSTM Classifier)}
+\begin{lstlisting}
+class BiLSTMClassifier(nn.Module):
+    def __init__(self, vocab_size, emb_dim, hidden_dim, num_classes):
+        super().__init__()
+        self.emb = nn.Embedding(vocab_size, emb_dim, padding_idx=0)
+        self.lstm = nn.LSTM(
+            emb_dim, hidden_dim, num_layers=1,
+            batch_first=True, bidirectional=True
+        )
+        self.fc = nn.Linear(hidden_dim * 2, num_classes)
+
+    def forward(self, x):
+        e = self.emb(x)                   # [B, T, D]
+        h, _ = self.lstm(e)               # [B, T, 2H]
+        pooled = h.mean(dim=1)            # mean pooling
+        return self.fc(pooled)
+\end{lstlisting}
+
+\subsection{3) GRU tabanlı metin modelleri}
+\subsubsection{GRU nedir?}
+GRU (Gated Recurrent Unit), LSTM'e göre daha sade kapı yapısına sahiptir:
+\begin{itemize}
+  \item Update gate ($z_t$)
+  \item Reset gate ($r_t$)
+\end{itemize}
+Hücre durumu ile gizil durum ayrımı yoktur; tek bir durum taşınır.
+
+\subsubsection{Temel denklemler}
+\[
+z_t = \sigma(W_z[h_{t-1},x_t]), \quad
+r_t = \sigma(W_r[h_{t-1},x_t])
+\]
+\[
+\tilde{h}_t = \tanh(W_h[r_t \odot h_{t-1},x_t])
+\]
+\[
+h_t = (1-z_t)\odot h_{t-1} + z_t \odot \tilde{h}_t
+\]
+
+\subsubsection{LSTM vs GRU}
+\begin{itemize}
+  \item GRU daha az parametre içerir.
+  \item Benzer performansı daha hızlı eğitimle verebilir.
+  \item Çok ince uzun-bağımlılık kontrolünde bazı görevlerde LSTM üstün olabilir.
+\end{itemize}
+
+\subsubsection{PyTorch mini örnek (BiGRU Classifier)}
+\begin{lstlisting}
+class BiGRUClassifier(nn.Module):
+    def __init__(self, vocab_size, emb_dim, hidden_dim, num_classes):
+        super().__init__()
+        self.emb = nn.Embedding(vocab_size, emb_dim, padding_idx=0)
+        self.gru = nn.GRU(
+            emb_dim, hidden_dim, num_layers=1,
+            batch_first=True, bidirectional=True
+        )
+        self.fc = nn.Linear(hidden_dim * 2, num_classes)
+
+    def forward(self, x):
+        e = self.emb(x)                   # [B, T, D]
+        h, _ = self.gru(e)                # [B, T, 2H]
+        pooled = torch.max(h, dim=1).values
+        return self.fc(pooled)
+\end{lstlisting}
+
+\subsection{CNN, LSTM, GRU karşılaştırma özeti}
+\begin{itemize}
+  \item \textbf{Hız:} CNN $\approx$ GRU $>$ LSTM
+  \item \textbf{Uzun bağımlılık:} LSTM/GRU $>$ CNN
+  \item \textbf{Paralelleştirme:} CNN $>$ GRU/LSTM
+  \item \textbf{Parametre sadeliği:} GRU $>$ LSTM
+  \item \textbf{Token etiketleme görevleri:} BiLSTM/BiGRU güçlü bir klasik taban sağlar
+\end{itemize}
+
+\subsection{Hangi model ne zaman seçilir?}
+\begin{itemize}
+  \item \textbf{Kısa metin, hızlı deney:} CNN
+  \item \textbf{Sıra bilgisi kritikse:} LSTM veya GRU
+  \item \textbf{Donanım sınırlıysa:} GRU çoğu zaman iyi denge sunar
+  \item \textbf{En yüksek genel performans hedefi:} Ön-eğitimli Transformer ile kıyas yaparak karar ver
+\end{itemize}
+
+\section{Web Scraping: Uçtan Uca Konu Anlatımı}
+Bu bölümde web scraping konuları, teoriden pratiğe ve risk yönetimine kadar adım adım ele alınır. Amaç; öğrencinin hem teknik olarak veri çekebilmesi hem de etik/yasal sınırlar içinde kalabilmesidir.
+
+\subsection{Temel Kavramlar ve Yasal Çerçeve}
+\subsubsection{Web Scraping nedir?}
+Web scraping, bir web sayfasındaki veriyi otomatik olarak çekip anlamlı bir yapıya (CSV, JSON, veritabanı) dönüştürme işlemidir. Elle kopyala-yapıştır yerine ölçeklenebilir veri toplama sağlar.
+
+\subsubsection{Web Scraping vs API kullanımı}
+Bir sitede resmi API varsa öncelik API olmalıdır. API daha kararlı, belgelenmiş ve bakım maliyeti düşük bir yöntemdir. Scraping çoğunlukla API olmayan veya eksik veri sunan durumlarda tercih edilir.
+
+\subsubsection{robots.txt ve ToS inceleme}
+\texttt{robots.txt}, botlar için teknik yönlendirme sunar; ToS (Terms of Service) ise hukuki kullanım şartlarını belirtir. Teknik olarak erişilebilir olmak, hukuken her zaman izinli olduğu anlamına gelmez.
+
+\subsubsection{KVKK/GDPR ve kişisel veri}
+Kimliği belirlenebilir kişisel verilerin toplanması, saklanması ve işlenmesi KVKK/GDPR kapsamındadır. Veri minimizasyonu, açık amaç tanımı, saklama süresi ve anonimleştirme kritik gerekliliklerdir.
+
+\subsubsection{Etik scraping ilkeleri}
+Sunucuyu zorlamamak için istekler arasında bekleme koymak, doğru User-Agent belirtmek, kimliği gizleyerek kötüye kullanım yapmamak ve gereksiz veri toplamamak temel etik prensiplerdir.
+
+\subsection{Web Scraping'in Çalışma Prensibi}
+\subsubsection{HTTP istekleri}
+Scraper, temel olarak HTTP isteği gönderir. GET veri okumak; POST form göndermek için kullanılır. Header ve cookie değerleri, sunucunun isteği nasıl değerlendireceğini etkiler.
+
+\subsubsection{Sunucu yanıtları}
+Durum kodları (200, 301, 403, 404, 429, 500) akışın yönetimi için önemlidir. \texttt{Content-Type} cevabın HTML, JSON veya dosya olup olmadığını belirtir.
+
+\subsubsection{HTML, DOM ve veri çıkarma}
+Çoğu scraping işi, DOM ağacındaki elementleri seçmeye dayanır. Etiket (\texttt{div}, \texttt{a}), öznitelik (\texttt{class}, \texttt{id}) ve metin düğümleri birlikte değerlendirilir.
+
+\subsubsection{Statik vs dinamik içerik}
+Statik içerik, ilk HTML içinde gelir. Dinamik içerik JavaScript çalıştıktan sonra yüklenir; bu durumda Selenium/Playwright veya doğrudan API çağrı analizi gerekir.
+
+\subsection{Gerekli Araçların Kurulumu (Cursor Terminal + Komutlar)}
+Önerilen akış:
+\begin{enumerate}
+  \item Python ve pip kurulumunu doğrula.
+  \item Proje için sanal ortam oluştur.
+  \item Gerekli kütüphaneleri yükle.
+\end{enumerate}
+
+\begin{verbatim}
+python --version
+pip --version
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+source .venv/bin/activate
+pip install requests beautifulsoup4 lxml selenium scrapy pandas
+\end{verbatim}
+
+\subsection{Basit Scraping: requests + BeautifulSoup}
+Basit senaryoda süreç üç adımdır: HTML çekme, parse etme, hedef alanları seçip kaydetme.
+
+\begin{lstlisting}
+import requests
+from bs4 import BeautifulSoup
+
+url = "https://news.ycombinator.com/"
+resp = requests.get(url, timeout=20)
+resp.raise_for_status()
+
+soup = BeautifulSoup(resp.text, "lxml")
+titles = [a.get_text(strip=True) for a in soup.select(".titleline > a")]
+print(titles[:5])
+\end{lstlisting}
+
+\texttt{find()}, \texttt{find\_all()} ve \texttt{select()} yöntemleri seçici esnekliği sağlar. Veri temizliği için \texttt{strip}, \texttt{replace} ve gerektiğinde regex kullanılabilir.
+
+\subsection{Dinamik Web Sitelerini Kazıma}
+Bir sayfada kaynak kodda veri yok ama tarayıcıda görünüyorsa içerik büyük olasılıkla dinamiktir.
+
+\subsubsection{Selenium ile otomasyon}
+WebDriver, gerçek tarayıcıyı kontrol eder. Özellikle login, sonsuz kaydırma ve buton tıklama gereken işlerde etkilidir.
+
+\begin{lstlisting}
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+
+driver = webdriver.Chrome()
+driver.get("https://example.com")
+wait = WebDriverWait(driver, 20)
+title = wait.until(EC.presence_of_element_located((By.TAG_NAME, "h1")))
+print(title.text)
+driver.quit()
+\end{lstlisting}
+
+\subsubsection{Playwright/Puppeteer}
+Modern headless tarayıcı otomasyonu için güçlü alternatiflerdir. Daha stabil bekleme mekanizmaları ve paralel tarayıcı yönetimi sunarlar.
+
+\subsection{Veri Çekme Stratejileri}
+\begin{itemize}
+  \item \textbf{CSS Selector:} Okunabilir ve hızlıdır; çoğu durumda ilk tercih.
+  \item \textbf{XPath:} Karmaşık ve derin DOM yapısında güçlüdür.
+  \item \textbf{Regex:} Metin içinde desen yakalamada yardımcıdır; gereksiz kullanım kırılganlık yaratır.
+  \item \textbf{JSON çıkarımı:} Sayfa içi gömülü script bloklarından veya ağ trafiğindeki API yanıtlarından alınabilir.
+\end{itemize}
+
+\subsection{İleri Düzey Teknikler}
+\subsubsection{Pagination ve infinite scroll}
+Sayfa numarası parametreleri (\texttt{?page=2}) veya ``daha fazla yükle'' akışı takip edilir. Infinite scroll için script ile kaydırma/tetikleme gerekir.
+
+\subsubsection{Session ve login}
+Oturum gerektiren sistemlerde cookie ve CSRF token yönetimi gerekir. \texttt{requests.Session()} ile kimlik doğrulama sonrası istekler sürdürülebilir.
+
+\subsubsection{Form gönderme ve dosya indirme}
+Form alanları doğru payload ile POST edilir. Dosya indirmede içerik türü ve dosya adı güvenli şekilde doğrulanmalıdır.
+
+\subsection{Anti-Scraping ve Engelleri Aşma}
+Gerçek dünyada karşılaşılan engeller:
+\begin{itemize}
+  \item \textbf{Rate limit ve IP ban}
+  \item \textbf{User-Agent kontrolü}
+  \item \textbf{Proxy gereksinimi}
+  \item \textbf{CAPTCHA}
+\end{itemize}
+Savunmalı bir scraper, hızını düşürür, tekrar deneme stratejisi kullanır, istek başlıklarını gerçekçi kurar ve mümkün olduğunda resmi veri kaynaklarına yönelir.
+
+\subsection{Performans ve Ölçeklendirme}
+\subsubsection{Bekleme ve retry}
+Sabit \texttt{time.sleep()} yerine artan bekleme (exponential backoff) ve koşullu tekrar deneme daha güvenlidir.
+
+\subsubsection{Asenkron scraping}
+\texttt{aiohttp + asyncio}, aynı anda çok sayıda isteği verimli yönetir. I/O ağırlıklı scraping işlerinde ciddi hız kazancı sağlar.
+
+\subsubsection{Scrapy'ye giriş}
+Scrapy; spider, pipeline ve middleware katmanlarıyla büyük ölçekli scraping için çatı sunar. Çıktılar JSON/CSV/XML olarak kolayca dışa aktarılabilir.
+
+\subsubsection{Dağıtık scraping}
+Kuyruk tabanlı mimari (ör. Scrapy-Redis) ile birden fazla işçi düğümü paralel çalışabilir.
+
+\subsection{Veriyi Saklama ve İşleme}
+\begin{itemize}
+  \item \textbf{CSV/Excel:} Hızlı raporlama ve küçük-orta ölçek veri için uygun.
+  \item \textbf{JSON:} Hiyerarşik veri saklamada esnek.
+  \item \textbf{SQLite/PostgreSQL:} Kalıcı, sorgulanabilir ve tutarlı veri katmanı sağlar.
+\end{itemize}
+Toplanan verilerde null değerler, tip dönüşümleri, tarih/para birimi normalizasyonu gibi temizlik adımları zorunludur.
+
+\subsection{Gerçek Dünya Projeleri (Cursor'da Uygulamalı)}
+\begin{enumerate}
+  \item \textbf{Hacker News başlıkları:} Statik sayfadan başlık ve link çekme.
+  \item \textbf{Ürün fiyat takibi:} Dinamik sayfada fiyat tarihçesi tutma.
+  \item \textbf{İlan verisi toplama:} Pagination + filtreleme + deduplikasyon.
+  \item \textbf{Sosyal medya başlıkları:} Login/cookie yönetimiyle içerik toplama.
+  \item \textbf{Fiyat karşılaştırma botu:} Çoklu kaynaktan veri çekip tek tabloda karşılaştırma.
+\end{enumerate}
+
+\subsection{Yaygın Hatalar ve Debugging}
+\begin{itemize}
+  \item \textbf{HTTP 403/429:} Çok hızlı istek veya eksik header.
+  \item \textbf{Element bulunamaması:} Seçici kırılması veya dinamik yükleme gecikmesi.
+  \item \textbf{Encoding sorunları:} Yanlış karakter seti ile parse.
+  \item \textbf{Stale element:} DOM yenilendiği için Selenium referansı geçersizleşmesi.
+\end{itemize}
+Cursor içinde \texttt{breakpoint()} ve adım adım debugger kullanımı, sorunun kaynağını hızlı bulmayı kolaylaştırır.
+
+\subsection{En İyi Pratikler ve Dokümantasyon}
+Üretim kalitesinde scraper için:
+\begin{itemize}
+  \item Modüler kod (fonksiyon/sınıf ayrımı)
+  \item Yapılandırılabilir ayarlar (timeout, retry, selector)
+  \item \texttt{logging} ile izlenebilirlik
+  \item \texttt{try-except} ile kontrollü hata yönetimi
+  \item Zamanlanmış çalıştırma (cron, Task Scheduler)
+\end{itemize}
+
+\subsection{Yasal ve Risk Yönetimi}
+Bazı platformlar scraping'e agresif kısıtlar koyabilir. Ticari kullanım senaryolarında hukuki danışmanlık alınmalı; veri saklama süreleri, anonimleştirme ve erişim kontrolü net tanımlanmalıdır. Açık kaynak scraping projeleri incelenirken teknik kalite kadar lisans ve kullanım şartları da değerlendirilmelidir.
+
+\section{Sık Yapılan Hatalar}
+\begin{itemize}
+  \item Veri sızıntısı (train-test karışımı)
+  \item Dengesiz veri için yanlış metrik seçimi
+  \item Aşırı uyum (overfitting) kontrolünün ihmal edilmesi
+  \item Ön işleme ile model tokenization'ının uyumsuz olması
+  \item Yetersiz hata analizi
+\end{itemize}
+
+\section{Sonuç}
+Derin öğrenme tabanlı NLP, dilin karmaşıklığını modellemek için en güçlü yaklaşımlardan biridir. Başarılı bir NLP sistemi için sadece model seçimi değil; veri kalitesi, doğru metrik, dikkatli eğitim ve kapsamlı hata analizi birlikte ele alınmalıdır. Bu not, temel kavramlardan Transformer ve uygulama stratejilerine kadar uçtan uca bir başlangıç çerçevesi sunar.
+
+\section*{Ek: Hızlı Komut Notu}
+Bu dosyayı PDF'e çevirmek için örnek komut:
+\begin{verbatim}
+pdflatex nlp_konu_anlatimi_ara_sinav_sonrasi.tex
+\end{verbatim}
+
+\end{document}
